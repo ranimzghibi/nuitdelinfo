@@ -156,7 +156,7 @@ function Bulbs({ fxRef, count = 36 }: { fxRef: RefObject<Fx>; count?: number }) 
     for (let i = 0; i < count; i++) {
       // Three comets chase around the rim, faster as the wheel speeds up.
       const d = (((i / count) * 3 - f.chase) % 1 + 1) % 1;
-      let b = 0.28 + 0.72 * Math.pow(1 - d, 5) + f.charge * 0.5;
+      let b = 0.14 + 1.05 * Math.pow(1 - d, 5) + f.charge * 0.55;
       // On a win every bulb blinks in unison.
       if (f.win > 0.05) b = lerp(b, Math.sin(t * 13 + (i % 2) * Math.PI) > 0 ? 1.25 : 0.25, f.win);
       m.setColorAt(i, color.setRGB(1.25 * b, 0.86 * b, 0.42 * b));
@@ -191,7 +191,7 @@ function Pegs() {
   }, [dummy]);
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, PEGS]}>
-      <cylinderGeometry args={[0.032, 0.042, 0.18, 12]} />
+      <cylinderGeometry args={[0.032, 0.042, 0.13, 12]} />
       <meshStandardMaterial color="#fff3cf" metalness={0.7} roughness={0.2} emissive="#f3c969" emissiveIntensity={0.9} />
     </instancedMesh>
   );

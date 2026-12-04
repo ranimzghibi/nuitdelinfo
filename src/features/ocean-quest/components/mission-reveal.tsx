@@ -8,6 +8,7 @@ import { Dialog } from "radix-ui";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { photo } from "@/config/media";
 import { CATEGORY_LABEL, type MissionCategory, type MissionDef } from "@/features/gamification/domain/activity";
+import { cn } from "@/lib/utils";
 import { Burst, type BurstHandle } from "./burst";
 import { CATEGORY_COLOR, CATEGORY_GLOW, CATEGORY_ICON, CATEGORY_PHOTO, destinationLabel, SHORT_LABEL } from "./quest-theme";
 
@@ -38,15 +39,15 @@ function RewardChip({ points, color, delay }: { points: number; color: string; d
   }, [points, delay, reduce]);
   return (
     <motion.div
-      className="relative mx-auto aspect-square w-[min(19rem,62vw)] [perspective:900px]"
+      className="relative mx-auto aspect-square w-[min(19rem,42vw)] perspective-[900px] lg:w-[min(19rem,62vw)]"
       initial={reduce ? false : { scale: 0.3, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay, type: "spring", stiffness: 120, damping: 14 }}
     >
       {/* Halo */}
-      <div className="absolute -inset-[30%] rounded-full bg-[radial-gradient(circle,rgba(243,201,105,0.45),transparent_62%)] blur-xl" aria-hidden />
+      <div className="absolute inset-[-30%] rounded-full bg-[radial-gradient(circle,rgba(243,201,105,0.45),transparent_62%)] blur-xl" aria-hidden />
       <motion.div
-        className="relative size-full [transform-style:preserve-3d]"
+        className="relative size-full transform-3d"
         initial={reduce ? false : { rotateY: 720 }}
         animate={{ rotateY: 0 }}
         transition={{ delay, duration: 1.6, ease: EASE }}
@@ -123,7 +124,7 @@ export function MissionReveal({
             <Dialog.Content forceMount asChild aria-describedby="reveal-description">
               <motion.div
                 data-lenis-prevent
-                className="fixed inset-0 z-[65] overflow-y-auto bg-water-900 text-white outline-none"
+                className="fixed inset-0 z-65 overflow-y-auto bg-water-900 text-white outline-none"
                 style={{ "--cat": color, "--glow": glow } as CSSProperties}
                 initial={reduce ? { opacity: 0 } : { clipPath: `circle(0px at ${at})` }}
                 animate={reduce ? { opacity: 1 } : { clipPath: `circle(${radius}px at ${at})` }}
@@ -148,7 +149,7 @@ export function MissionReveal({
                   <X className="size-5" />
                 </Dialog.Close>
 
-                <div className="relative mx-auto grid min-h-full max-w-7xl items-center gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+                <div className="relative mx-auto grid min-h-full max-w-7xl items-center gap-6 px-5 pt-16 pb-10 sm:px-8 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
                   <div className="order-2 lg:order-1">
                     <motion.p {...stagger(0)} className="label-caps flex items-center gap-2 text-gold-300">
                       <Sparkles className="size-4" aria-hidden />
@@ -161,10 +162,10 @@ export function MissionReveal({
                       <span className="label-caps text-white">{CATEGORY_LABEL[category]}</span>
                     </motion.p>
 
-                    <Dialog.Title className="chapter-word mt-6 text-[clamp(2.9rem,7.4vw,6.6rem)] text-white">
+                    <Dialog.Title className={cn("chapter-word mt-6 text-white", mission.title.length > 20 ? "text-[clamp(2.5rem,5.4vw,5rem)]" : "text-[clamp(2.9rem,7vw,6.4rem)]")}>
                       {words.map((w, i) => (
                         <Fragment key={i}>
-                          <span className="mask-line inline-block pt-[0.06em] align-top">
+                          <span className="inline-block overflow-hidden pt-[0.06em] align-top">
                             <motion.span
                               className="inline-block"
                               initial={reduce ? false : { y: "110%", rotate: 6 }}
@@ -183,13 +184,13 @@ export function MissionReveal({
                       {mission.description}
                     </motion.p>
 
-                    <motion.ol {...stagger(5)} className="mt-8 grid max-w-2xl gap-px bg-white/15 sm:grid-cols-3" aria-label="How to complete it">
+                    <motion.ol {...stagger(5)} className="mt-8 grid max-w-2xl grid-cols-3 gap-px bg-white/15" aria-label="How to complete it">
                       {[
                         { icon: Footprints, title: "Go", body: destinationLabel(mission.href) },
                         { icon: Target, title: "Do it for real", body: "Typing a checkbox doesn't count" },
                         { icon: Trophy, title: `+${mission.points} pts`, body: "Added when it completes, automatically" },
                       ].map((step, i) => (
-                        <li key={step.title} className="bg-water-900/75 p-4 backdrop-blur-sm">
+                        <li key={step.title} className="bg-water-900/75 p-3 backdrop-blur-sm sm:p-4">
                           <p className="flex items-center gap-2 font-mono text-[11px] text-teal-300">
                             0{i + 1}
                             <step.icon className="size-3.5" aria-hidden />

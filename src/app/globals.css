@@ -460,6 +460,18 @@ body {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+@keyframes quest-hover {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -12px;
+  }
+}
+.quest-card-float {
+  animation: quest-hover var(--float-time, 5s) ease-in-out infinite alternate;
+  animation-delay: var(--float-delay, 0s);
+}
 .quest-emblem {
   animation: quest-emblem 5s ease-in-out infinite alternate;
 }
@@ -520,6 +532,7 @@ body:has([data-quest-world]) nav[aria-label="Shortcuts"] > span {
   .quest-wave,
   .quest-node-pulse,
   .quest-emblem,
+  .quest-card-float,
   .quest-holo::after,
   .quest-tap {
     animation: none;

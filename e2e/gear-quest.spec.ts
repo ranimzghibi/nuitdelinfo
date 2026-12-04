@@ -42,6 +42,12 @@ test.describe("Ocean Quest", () => {
     await page.getByRole("button", { name: /Spin the wheel/ }).click();
     await expect(page.getByText("Jackpot! New mission")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("link", { name: /Go · \+\d+ pts/ })).toBeVisible();
+    await page.waitForTimeout(1500); // let the takeover finish before the screenshot
+    await page.screenshot({ path: "test-results/quest-reveal.png" });
+    // The reveal takes over the screen; going back to the table closes it.
+    await page.getByRole("button", { name: "Back to the table" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText(/Latest draw/)).toBeVisible();
 
     const card = page.getByRole("button", { name: /Mystery card/ }).first();
     await card.click();

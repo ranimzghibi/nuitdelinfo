@@ -163,7 +163,7 @@ function MarineSnow({ root }: { root: RefObject<HTMLDivElement | null> }) {
   }, [root, reduce]);
 
   return (
-    <div aria-hidden className="pointer-events-none sticky top-0 -z-[1] -mb-[100svh] h-[100svh] w-full">
+    <div aria-hidden className="pointer-events-none sticky top-0 z-[-1] mb-[-100svh] h-svh w-full">
       <canvas ref={canvas} className="size-full" />
     </div>
   );
@@ -288,18 +288,12 @@ export function ZoneHeading({ id, zone, kicker, title, children, className }: { 
           {z.depth ? `−${z.depth}` : z.depth} m · {kicker}
         </span>
       </p>
-      <h2 id={id} className="chapter-word mt-4 text-[clamp(2.8rem,7.5vw,7rem)] text-white">
+      {/* The heading watches the viewport: its word starts clipped, so it can't be observed itself */}
+      <motion.h2 id={id} className="chapter-word mt-4 text-[clamp(2.8rem,7.5vw,7rem)] text-white" initial={reduce ? false : "hidden"} whileInView="shown" viewport={{ once: true, margin: "-10% 0px" }}>
         <span className="mask-line pt-[0.06em]">
-          <motion.span
-            initial={reduce ? false : { y: "105%" }}
-            whileInView={{ y: "0%" }}
-            viewport={{ once: true, margin: "-10% 0px" }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {title}
-          </motion.span>
+          <motion.span variants={{ hidden: { y: "105%" }, shown: { y: "0%", transition: { duration: 1.1, ease: [0.16, 1, 0.3, 1] } } }}>{title}</motion.span>
         </span>
-      </h2>
+      </motion.h2>
       {children && (
         <Reveal delay={0.15} y={16}>
           <div className="mt-4 max-w-2xl text-white/85">{children}</div>

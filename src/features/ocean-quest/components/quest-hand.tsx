@@ -9,7 +9,7 @@ import { photo } from "@/config/media";
 import { CATEGORY_LABEL, type MissionCategory } from "@/features/gamification/domain/activity";
 import { cn } from "@/lib/utils";
 import type { TableCard } from "../domain/table-cards";
-import { CATEGORY_COLOR, CATEGORY_GLOW, CATEGORY_ICON, CATEGORY_PHOTO, ORDER, r3 } from "./quest-theme";
+import { CATEGORY_COLOR, CATEGORY_GLOW, CATEGORY_ICON, CATEGORY_PHOTO, ORDER, r3, SHORT_LABEL } from "./quest-theme";
 import { useQuestStage } from "./quest-world";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -226,7 +226,7 @@ export function OddsSonar({ odds }: { odds: Array<{ category: MissionCategory; p
                     <span className="grid size-6 place-items-center" style={{ background: CATEGORY_COLOR[o.category] }} aria-hidden>
                       <Icon className="size-3.5" />
                     </span>
-                    {CATEGORY_LABEL[o.category]}
+                    {SHORT_LABEL[o.category]}
                   </span>
                 </th>
                 <td className="py-2.5 text-right font-mono tabular-nums">

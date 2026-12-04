@@ -154,12 +154,17 @@ export function QuestArena({
   }, []);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
-  // The 3D table reports where its hub is; the real button follows it.
+  // The 3D table reports where its hub is; the real button follows it, but
+  // ignores sub-pixel drift so it stays a steady target.
+  const hubAt = useRef({ x: -1e4, y: -1e4 });
   const placeHub = useCallback((x: number, y: number) => {
     const el = hub.current;
-    if (!el) return;
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
+    const at = hubAt.current;
+    if (!el || (Math.abs(x - at.x) < 2 && Math.abs(y - at.y) < 2)) return;
+    at.x = x;
+    at.y = y;
+    el.style.left = `${Math.round(x)}px`;
+    el.style.top = `${Math.round(y)}px`;
   }, []);
 
   const showReveal = useCallback(
@@ -259,7 +264,7 @@ export function QuestArena({
         if (pendingDraw.current !== d) return;
         settleNow(s, res.data.segment);
         showReveal(d);
-      }, 15_000);
+      }, 11_000);
     });
   };
 
@@ -323,7 +328,7 @@ export function QuestArena({
         {/* The mission table */}
         <motion.div
           style={reduce ? undefined : { scale: tableScale, opacity: tableOpacity }}
-          className="relative z-10 -mt-6 h-[25rem] sm:h-[30rem] lg:absolute lg:inset-x-0 lg:top-[11%] lg:bottom-[9%] lg:mt-0 lg:h-auto"
+          className="relative z-10 -mt-6 h-100 sm:h-120 lg:absolute lg:inset-x-0 lg:top-[11%] lg:bottom-[9%] lg:mt-0 lg:h-auto"
         >
           <div ref={wheelBox} role="img" aria-label="Mission Wheel with five mission categories" className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_0%,#000_20%)]">
             {webgl ? (
@@ -393,7 +398,7 @@ export function QuestArena({
             <SpinTokens allowance={allowance} left={spinsLeft} />
             <span className="label-caps text-white">{spinsLeft > 0 ? `${spinsLeft} spin${spinsLeft > 1 ? "s" : ""} left today` : "Come back tomorrow for a new spin"}</span>
           </p>
-          <p id="spin-hint" className="max-w-md text-center text-xs text-white/85">
+          <p id="spin-hint" className="max-w-md text-center text-xs text-white [text-shadow:0_1px_10px_rgba(5,48,61,0.95)]">
             {spinsLeft > 0 && !reduce && (
               <>
                 <span className="hidden sm:inline">Press and hold the hub to charge, release to spin.</span>
@@ -404,8 +409,9 @@ export function QuestArena({
           </p>
         </div>
 
-        <div className={cn("relative z-20 lg:absolute lg:top-[31%] lg:left-6 lg:w-[19rem]", glass)}>{player}</div>
-        <div className={cn("relative z-20 lg:absolute lg:top-[31%] lg:right-6 lg:w-[19rem]", glass)}>{jackpot}</div>
+        {/* Side panels clear the site's fixed shortcut rail (left) and the depth gauge (right) */}
+        <div className={cn("relative z-20 lg:absolute lg:top-[31%] lg:left-6 lg:w-76 xl:left-14", glass)}>{player}</div>
+        <div className={cn("relative z-20 lg:absolute lg:top-[31%] lg:right-6 lg:w-76 xl:right-14", glass)}>{jackpot}</div>
 
         {/* Bottom corners */}
         <div className="relative z-30 flex flex-wrap items-center justify-between gap-4 lg:pointer-events-none lg:absolute lg:inset-x-6 lg:bottom-6 [&>*]:lg:pointer-events-auto">

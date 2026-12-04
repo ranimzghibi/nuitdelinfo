@@ -172,118 +172,117 @@ function MysteryCard({ card, index, total, initiallyFlipped, onRevealed }: { car
   const no = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
 
   return (
-    <li className="w-[78vw] max-w-[22rem] shrink-0 snap-center perspective-[1400px] sm:w-auto sm:max-w-none">
-      <div className="quest-float" style={{ "--float-delay": `${index * -1.6}s`, "--float-time": `${4.6 + index * 0.7}s` } as CSSProperties}>
-        <button
-          type="button"
-          onClick={reveal}
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
-          aria-pressed={flipped}
-          aria-label={flipped ? `${kind.label}: ${card.title}` : `Mystery card ${index + 1} of ${total} — press to reveal`}
-          className="group relative block aspect-[5/7] w-full text-left focus-visible:outline-none"
-        >
-          <div ref={tilt} className="quest-card-tilt relative size-full transform-3d">
-            <motion.div className="relative size-full transform-3d" variants={flip} initial={false} animate={stage}>
-              {/* Back: sealed, holographic, the nautilus floating above the foil */}
-              <div className="quest-card-face absolute inset-0 overflow-hidden border border-gold-300/50 bg-[radial-gradient(120%_85%_at_50%_0%,#0d4a66_0%,#062234_55%,#031019_100%)] shadow-[0_40px_70px_-25px_rgba(0,0,0,0.9)] transform-3d group-focus-visible:ring-4 group-focus-visible:ring-gold-300">
-                <div className="quest-holo absolute inset-0" aria-hidden />
-                <svg viewBox="0 0 250 350" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
-                  <rect x="10" y="10" width="230" height="330" fill="none" stroke="#f3c969" strokeOpacity="0.55" />
-                  <rect x="16" y="16" width="218" height="318" fill="none" stroke="#f3c969" strokeOpacity="0.2" />
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <path key={i} d={`M16 ${62 + i * 40} q19 -8 38 0 t38 0 t38 0 t38 0 t38 0 t30 0`} fill="none" stroke="#7fd3dc" strokeOpacity="0.14" />
-                  ))}
+    <li className="w-[78vw] max-w-[22rem] shrink-0 snap-center sm:w-auto sm:max-w-none">
+      <button
+        type="button"
+        onClick={reveal}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        aria-pressed={flipped}
+        aria-label={flipped ? `${kind.label}: ${card.title}` : `Mystery card ${index + 1} of ${total} — press to reveal`}
+        className="group relative block aspect-[5/7] w-full text-left perspective-[1400px] focus-visible:outline-none"
+      >
+        {/* The card floats inside a still button: a steady target for pointers and tests */}
+        <div ref={tilt} className="quest-card-tilt quest-card-float relative size-full transform-3d" style={{ "--float-delay": `${index * -1.6}s`, "--float-time": `${4.6 + index * 0.7}s` } as CSSProperties}>
+          <motion.div className="relative size-full transform-3d" variants={flip} initial={false} animate={stage}>
+            {/* Back: sealed, holographic, the nautilus floating above the foil */}
+            <div className="quest-card-face absolute inset-0 overflow-hidden border border-gold-300/50 bg-[radial-gradient(120%_85%_at_50%_0%,#0d4a66_0%,#062234_55%,#031019_100%)] shadow-[0_40px_70px_-25px_rgba(0,0,0,0.9)] transform-3d group-focus-visible:ring-4 group-focus-visible:ring-gold-300">
+              <div className="quest-holo absolute inset-0" aria-hidden />
+              <svg viewBox="0 0 250 350" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
+                <rect x="10" y="10" width="230" height="330" fill="none" stroke="#f3c969" strokeOpacity="0.55" />
+                <rect x="16" y="16" width="218" height="318" fill="none" stroke="#f3c969" strokeOpacity="0.2" />
+                {Array.from({ length: 7 }, (_, i) => (
+                  <path key={i} d={`M16 ${62 + i * 40} q19 -8 38 0 t38 0 t38 0 t38 0 t38 0 t30 0`} fill="none" stroke="#7fd3dc" strokeOpacity="0.14" />
+                ))}
+              </svg>
+              <div className="absolute inset-x-5 top-5 flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-gold-300 uppercase" aria-hidden>
+                <span>Ocean Pulse</span>
+                <span className="tracking-normal">No. {no}</span>
+              </div>
+              <div className="quest-emblem absolute inset-x-[14%] top-[20%] aspect-square" aria-hidden>
+                <svg viewBox="-60 -60 120 120" className="size-full overflow-visible drop-shadow-[0_0_14px_rgba(243,201,105,0.55)]">
+                  <circle r="56" fill="none" stroke="#7fd3dc" strokeOpacity="0.45" strokeDasharray="1 4" className="origin-center animate-[spin_40s_linear_infinite] [transform-box:fill-box] motion-reduce:animate-none" />
+                  <circle r="47" fill="none" stroke="#f3c969" strokeOpacity="0.35" />
+                  <g transform="rotate(200) scale(0.92)">
+                    <path d={NAUTILUS.spiral} fill="none" stroke="#f3c969" strokeWidth="1.6" strokeLinecap="round" />
+                    {NAUTILUS.chambers.map((d, i) => (
+                      <path key={i} d={d} fill="none" stroke="#f3c969" strokeOpacity="0.55" strokeWidth="0.8" />
+                    ))}
+                  </g>
                 </svg>
-                <div className="absolute inset-x-5 top-5 flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-gold-300 uppercase" aria-hidden>
-                  <span>Ocean Pulse</span>
-                  <span className="tracking-normal">No. {no}</span>
-                </div>
-                <div className="quest-emblem absolute inset-x-[14%] top-[20%] aspect-square" aria-hidden>
-                  <svg viewBox="-60 -60 120 120" className="size-full overflow-visible drop-shadow-[0_0_14px_rgba(243,201,105,0.55)]">
-                    <circle r="56" fill="none" stroke="#7fd3dc" strokeOpacity="0.45" strokeDasharray="1 4" className="origin-center animate-[spin_40s_linear_infinite] [transform-box:fill-box] motion-reduce:animate-none" />
-                    <circle r="47" fill="none" stroke="#f3c969" strokeOpacity="0.35" />
-                    <g transform="rotate(200) scale(0.92)">
-                      <path d={NAUTILUS.spiral} fill="none" stroke="#f3c969" strokeWidth="1.6" strokeLinecap="round" />
-                      {NAUTILUS.chambers.map((d, i) => (
-                        <path key={i} d={d} fill="none" stroke="#f3c969" strokeOpacity="0.55" strokeWidth="0.8" />
-                      ))}
-                    </g>
-                  </svg>
-                </div>
-                <div className="absolute inset-x-5 bottom-6 text-center" aria-hidden>
-                  <p className="chapter-word text-[1.65rem] text-white">Mystery card</p>
-                  <p className="quest-tap mt-2 font-mono text-[10px] tracking-[0.35em] text-teal-300 uppercase">Tap to reveal</p>
-                </div>
-                <span className="absolute top-12 left-5 font-display text-lg text-gold-300/80" aria-hidden>
-                  {card.suit}
-                </span>
-                <span className="absolute right-5 bottom-[5.6rem] rotate-180 font-display text-lg text-gold-300/80" aria-hidden>
-                  {card.suit}
-                </span>
-                <div className="quest-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
               </div>
+              <div className="absolute inset-x-5 bottom-6 text-center" aria-hidden>
+                <p className="chapter-word text-[1.65rem] text-white">Mystery card</p>
+                <p className="quest-tap mt-2 font-mono text-[10px] tracking-[0.35em] text-teal-300 uppercase">Tap to reveal</p>
+              </div>
+              <span className="absolute top-12 left-5 font-display text-lg text-gold-300/80" aria-hidden>
+                {card.suit}
+              </span>
+              <span className="absolute right-5 bottom-[5.6rem] rotate-180 font-display text-lg text-gold-300/80" aria-hidden>
+                {card.suit}
+              </span>
+              <div className="quest-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
+            </div>
 
-              {/* Face: duotone photograph and line art, then the sourced fact */}
-              <div
-                className="quest-card-face absolute inset-0 flex flex-col overflow-hidden border bg-[#071b2c] text-white shadow-[0_40px_70px_-25px_rgba(0,0,0,0.9)] [transform:rotateY(180deg)]"
-                style={{ borderColor: kind.glow, boxShadow: `0 0 40px -6px ${kind.glow}66, 0 40px 70px -25px rgba(0,0,0,0.9)` }}
-              >
-                <div className="relative h-[46%] shrink-0 overflow-hidden" style={{ background: `linear-gradient(150deg,${kind.from},${kind.to})` }}>
-                  {/* Duotone: the photo's light, the kind's colours */}
-                  <Image src={art.file} alt="" fill sizes="360px" className="object-cover opacity-90 mix-blend-luminosity" />
-                  <div className="absolute inset-0 opacity-45 mix-blend-color" style={{ background: kind.from }} aria-hidden />
-                  <div className="absolute inset-[12%] opacity-90" aria-hidden>
-                    <Illustration kind={card.kind} />
-                  </div>
-                  <div className="quest-holo absolute inset-0 opacity-60" aria-hidden />
-                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,transparent,#071b2c)]" aria-hidden />
-                  <p className="absolute top-4 left-4 flex items-center gap-2 bg-[#071b2c]/80 py-1 pr-3 pl-1 backdrop-blur-sm">
-                    <span className="grid size-6 place-items-center" style={{ background: kind.from }} aria-hidden>
-                      <Icon className="size-3.5" />
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.25em] uppercase">{kind.label}</span>
-                  </p>
-                  <span className="absolute top-3.5 right-4 font-display text-2xl" style={{ color: kind.glow }} aria-hidden>
-                    {card.suit}
+            {/* Face: duotone photograph and line art, then the sourced fact */}
+            <div
+              className="quest-card-face absolute inset-0 flex flex-col overflow-hidden border bg-[#071b2c] text-white shadow-[0_40px_70px_-25px_rgba(0,0,0,0.9)] [transform:rotateY(180deg)]"
+              style={{ borderColor: kind.glow, boxShadow: `0 0 40px -6px ${kind.glow}66, 0 40px 70px -25px rgba(0,0,0,0.9)` }}
+            >
+              <div className="relative h-[46%] shrink-0 overflow-hidden" style={{ background: `linear-gradient(150deg,${kind.from},${kind.to})` }}>
+                {/* Duotone: the photo's light, the kind's colours */}
+                <Image src={art.file} alt="" fill sizes="360px" className="object-cover opacity-90 mix-blend-luminosity" />
+                <div className="absolute inset-0 opacity-45 mix-blend-color" style={{ background: kind.from }} aria-hidden />
+                <div className="absolute inset-[12%] opacity-90" aria-hidden>
+                  <Illustration kind={card.kind} />
+                </div>
+                <div className="quest-holo absolute inset-0 opacity-60" aria-hidden />
+                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,transparent,#071b2c)]" aria-hidden />
+                <p className="absolute top-4 left-4 flex items-center gap-2 bg-[#071b2c]/80 py-1 pr-3 pl-1 backdrop-blur-sm">
+                  <span className="grid size-6 place-items-center" style={{ background: kind.from }} aria-hidden>
+                    <Icon className="size-3.5" />
                   </span>
-                  {card.tier !== undefined && <span className="label-caps absolute right-4 bottom-3 bg-gold-300 px-2 py-0.5 text-[0.56rem] text-ink">Deep Ocean edition</span>}
-                </div>
-                <motion.div
-                  className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-5 pt-1 pb-4"
-                  data-lenis-prevent
-                  initial={false}
-                  animate={fresh ? { opacity: [0, 1], y: [14, 0] } : undefined}
-                  transition={{ delay: 0.45, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <p className="font-display text-xl leading-tight" style={{ color: kind.glow }}>
-                    {card.title}
-                  </p>
-                  <p className="text-sm leading-relaxed text-white/90">{card.body}</p>
-                  <p className="mt-auto border-t border-white/10 pt-2 font-mono text-[10px] leading-snug text-white/75">Source: {card.source}</p>
-                </motion.div>
-                <div className="quest-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-60" aria-hidden />
+                  <span className="font-mono text-[10px] tracking-[0.25em] uppercase">{kind.label}</span>
+                </p>
+                <span className="absolute top-3.5 right-4 font-display text-2xl" style={{ color: kind.glow }} aria-hidden>
+                  {card.suit}
+                </span>
+                {card.tier !== undefined && <span className="label-caps absolute right-4 bottom-3 bg-gold-300 px-2 py-0.5 text-[0.56rem] text-ink">Deep Ocean edition</span>}
               </div>
-            </motion.div>
+              <motion.div
+                className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-5 pt-1 pb-4"
+                data-lenis-prevent
+                initial={false}
+                animate={fresh ? { opacity: [0, 1], y: [14, 0] } : undefined}
+                transition={{ delay: 0.45, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <p className="font-display text-xl leading-tight" style={{ color: kind.glow }}>
+                  {card.title}
+                </p>
+                <p className="text-sm leading-relaxed text-white/90">{card.body}</p>
+                <p className="mt-auto border-t border-white/10 pt-2 font-mono text-[10px] leading-snug text-white/75">Source: {card.source}</p>
+              </motion.div>
+              <div className="quest-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-60" aria-hidden />
+            </div>
+          </motion.div>
 
-            {/* Light flash as the card turns edge-on, and a ripple when it lands */}
-            {fresh && (
-              <>
-                <motion.span className="pointer-events-none absolute inset-0 bg-white mix-blend-overlay" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.7 }} aria-hidden />
-                <motion.span
-                  className="pointer-events-none absolute inset-0 border-2"
-                  style={{ borderColor: kind.glow }}
-                  initial={{ opacity: 0.9, scale: 1 }}
-                  animate={{ opacity: 0, scale: 1.22 }}
-                  transition={{ delay: 0.45, duration: 0.9, ease: "easeOut" }}
-                  aria-hidden
-                />
-              </>
-            )}
-          </div>
-          <Burst ref={burst} className="-inset-1/4 size-[150%]" />
-        </button>
-      </div>
+          {/* Light flash as the card turns edge-on, and a ripple when it lands */}
+          {fresh && (
+            <>
+              <motion.span className="pointer-events-none absolute inset-0 bg-white mix-blend-overlay" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.7 }} aria-hidden />
+              <motion.span
+                className="pointer-events-none absolute inset-0 border-2"
+                style={{ borderColor: kind.glow }}
+                initial={{ opacity: 0.9, scale: 1 }}
+                animate={{ opacity: 0, scale: 1.22 }}
+                transition={{ delay: 0.45, duration: 0.9, ease: "easeOut" }}
+                aria-hidden
+              />
+            </>
+          )}
+        </div>
+        <Burst ref={burst} className="-inset-1/4 size-[150%]" />
+      </button>
     </li>
   );
 }
