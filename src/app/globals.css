@@ -1,0 +1,527 @@
+@import "tailwindcss";
+
+/*
+ * Ocean Pulse — "Swell Editorial" design tokens (spec/SPEC-reference-redesign.md).
+ * White paper, turquoise water, black ink, square corners. Text pairs are WCAG AA,
+ * verified in src/config/palette.test.ts. teal-500 is for large display and decoration.
+ */
+@theme {
+  /* Paper */
+  --color-canvas: #ffffff;
+  --color-paper: #f3f4f3;
+  --color-line: #e1e5e7;
+  --color-sky: #dfeaf1;
+
+  /* Ink */
+  --color-ink: #0d1316;
+  --color-ink-soft: #2a3439;
+  --color-muted: #5b6870;
+
+  /* Water */
+  --color-teal-300: #7fd3dc;
+  --color-teal-500: #1592a6;
+  --color-teal-600: #0e6f80;
+  --color-teal-700: #0b5a68;
+  --color-water-600: #0c6e80;
+  --color-water-800: #08495a;
+  --color-water-900: #05303d;
+  --color-foam: #f7fafb;
+
+  /* Accents */
+  --color-coral-500: #f2603f;
+  --color-coral-600: #b93a27;
+  --color-gold-300: #f3c969;
+  --color-gold-600: #94620a;
+
+  --font-display: var(--font-archivo), "Arial", sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-card: 0.125rem;
+  --shadow-card: 0 24px 48px -24px rgb(13 19 22 / 0.35), 0 2px 6px -2px rgb(13 19 22 / 0.08);
+  --shadow-lift: 0 40px 70px -30px rgb(13 19 22 / 0.45);
+  --shadow-glow: 0 0 0 1px rgb(14 111 128 / 0.15), 0 18px 40px -20px rgb(14 111 128 / 0.45);
+}
+
+:root {
+  color-scheme: light;
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-variation-settings: "wdth" 100;
+}
+
+/* Visible, consistent keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-teal-600);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-teal-300);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Typography of the reference ---- */
+
+/* The giant word: heavy, slightly extended grotesque. */
+.chapter-word {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: "wdth" 112;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.84;
+}
+
+/* Tiny bold uppercase, widely tracked (nav, buttons, labels). */
+.label-caps {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Rotated category label on editorial cards. */
+.label-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Mask reveal helper */
+.mask-line {
+  display: block;
+  overflow: hidden;
+}
+.mask-line > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ---- Surfaces ---- */
+.surface-paper {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.surface-water {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(21 146 166 / 0.55), transparent 60%),
+    linear-gradient(180deg, var(--color-water-600) 0%, var(--color-water-800) 70%, var(--color-water-900) 100%);
+  color: #fff;
+}
+
+/* While the daylight intro plays, only the photo and the intro overlay are visible. */
+html[data-intro="play"] header,
+html[data-intro="play"] .hero-copy,
+html[data-intro="play"] nav[aria-label="Quick"],
+html[data-intro="play"] nav[aria-label="Shortcuts"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Full-bleed bands use 100vw; never let a classic scrollbar create sideways scroll. */
+body {
+  overflow-x: clip;
+}
+
+/* Buttons placed on photographs or water switch their ink outlines to white. */
+.on-dark [data-variant="secondary"],
+.on-dark [data-variant="outline"],
+.on-dark [data-variant="ghost"] {
+  border-color: rgb(255 255 255 / 0.85);
+  color: #fff;
+}
+.on-dark [data-variant="secondary"]:hover,
+.on-dark [data-variant="outline"]:hover,
+.on-dark [data-variant="ghost"]:hover {
+  background: #fff;
+  color: var(--color-ink);
+}
+.on-dark [data-variant="primary"] {
+  background: #fff;
+  color: var(--color-ink);
+}
+.on-dark [data-variant="primary"]:hover {
+  background: var(--color-teal-300);
+}
+
+/* Headings set in the display face are heavy, as in the reference; explicit weight utilities still win. */
+@layer components {
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* ---- Ocean Quest stage: light shafts, bubbles, floating cards ---- */
+@keyframes ray-sway {
+  from {
+    opacity: 0.18;
+    transform: rotate(var(--ray-angle, 12deg)) translateX(-12px);
+  }
+  to {
+    opacity: 0.42;
+    transform: rotate(var(--ray-angle, 12deg)) translateX(14px);
+  }
+}
+@keyframes bubble-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--bubble-drift, 12px), -95vh, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes card-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-12px);
+  }
+}
+.quest-ray {
+  animation: ray-sway 7s ease-in-out infinite alternate;
+}
+.quest-bubble {
+  animation: bubble-rise var(--bubble-time, 12s) linear infinite;
+  animation-delay: var(--bubble-delay, 0s);
+}
+.quest-float {
+  animation: card-float var(--float-time, 5s) ease-in-out infinite alternate;
+  animation-delay: var(--float-delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest-ray,
+  .quest-bubble,
+  .quest-float {
+    animation: none;
+  }
+}
+
+/* ---- Ocean Quest: one dive from the surface to the abyss ---- */
+@keyframes quest-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes quest-drift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      600px 300px,
+      -450px 600px;
+  }
+}
+@keyframes quest-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes quest-sweep {
+  0% {
+    background-position: 130% 0;
+  }
+  55%,
+  100% {
+    background-position: -30% 0;
+  }
+}
+@keyframes quest-marquee {
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+@keyframes quest-bob {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+@keyframes quest-wave {
+  to {
+    transform: translateX(-40px);
+  }
+}
+@keyframes quest-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes quest-emblem {
+  from {
+    transform: translateZ(46px) rotate(-3deg);
+  }
+  to {
+    transform: translateZ(46px) translateY(-5px) rotate(3deg);
+  }
+}
+@keyframes quest-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.quest-world {
+  background:
+    radial-gradient(70% 30% at 50% 45%, rgb(21 146 166 / 0.22), transparent 70%),
+    linear-gradient(180deg, #0c6e80 0%, #08495a 16%, #063c4b 34%, #05303d 52%, #04202d 74%, #03141e 100%);
+}
+
+/* HUD corner brackets on glass panels */
+.quest-hud::after {
+  --c: rgb(127 211 220 / 0.95);
+  --l: 14px;
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l) no-repeat;
+}
+
+/* Sunlight caustics rippling over the stage (a noise texture, drifting) */
+.quest-caustics {
+  --caustic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.011 0.016' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -3.2 0 0 0 1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-image: var(--caustic), var(--caustic);
+  background-size:
+    600px 600px,
+    900px 900px;
+  animation: quest-drift 38s linear infinite;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
+}
+
+.quest-title-glow {
+  text-shadow:
+    0 0 70px rgb(127 211 220 / 0.55),
+    0 6px 30px rgb(5 48 61 / 0.55);
+}
+
+/* The hub invites a press, then fills its ring while held */
+.quest-hub-ready::before,
+.quest-hub-ready::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 1px solid rgb(127 211 220 / 0.75);
+  pointer-events: none;
+  animation: quest-ping 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+.quest-hub-ready::after {
+  animation-delay: 1.2s;
+}
+.quest-charge-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--charge, 0) * 100);
+  filter: drop-shadow(0 0 6px #f3c969);
+}
+
+/* Reveal: turning light rays, a drifting giant word, a sheen across the CTA */
+.quest-rays {
+  border-radius: 9999px;
+  background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.2) 0deg 3deg, transparent 3deg 15deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 55%);
+  animation: quest-turn 70s linear infinite;
+}
+.quest-marquee {
+  animation: quest-marquee 45s linear infinite;
+}
+.quest-sheen {
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: quest-sweep 3.4s ease-in-out infinite;
+}
+.quest-chip-float {
+  animation: quest-bob 3.2s ease-in-out infinite alternate;
+}
+
+/* The hand of missions fans out on large screens */
+@media (min-width: 64rem) {
+  .quest-fan {
+    transform: rotate(var(--fan-r, 0deg)) translateY(var(--fan-y, 0px));
+    transform-origin: 50% 130%;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .quest-fan:hover,
+  .quest-fan:focus-within {
+    transform: rotate(0deg) translateY(-24px) scale(1.04);
+  }
+}
+.quest-foil {
+  background: linear-gradient(115deg, transparent 20%, rgb(127 211 220 / 0.4) 36%, rgb(243 201 105 / 0.4) 50%, rgb(255 255 255 / 0.3) 60%, transparent 76%);
+  background-size: 250% 250%;
+  mix-blend-mode: color-dodge;
+  animation: quest-sweep 2.6s ease-in-out infinite;
+}
+.quest-beacon {
+  box-shadow: 0 0 0 0 rgb(243 201 105 / 0.8);
+  animation: quest-blink 1.4s ease-in-out infinite;
+}
+.quest-sonar {
+  background: conic-gradient(from 0deg, rgb(127 211 220 / 0.5), rgb(127 211 220 / 0) 24%, transparent);
+  mask-image: radial-gradient(circle, #000 66%, transparent 71%);
+  animation: quest-turn 5s linear infinite;
+}
+
+/* Jackpot tank */
+.quest-wave {
+  animation: quest-wave 5s linear infinite;
+}
+.quest-wave-slow {
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+.quest-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: quest-pulse 2.2s ease-in-out infinite;
+}
+
+/* Collectible Mystery Cards */
+.quest-card-tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .quest-card-tilt {
+  transition-duration: 0.12s;
+}
+.quest-card-face,
+.quest-card-face > * {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.quest-emblem {
+  animation: quest-emblem 5s ease-in-out infinite alternate;
+}
+.quest-holo {
+  background:
+    radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.2), transparent 45%),
+    repeating-linear-gradient(118deg, rgb(127 211 220 / 0) 0%, rgb(127 211 220 / 0.24) 6%, rgb(243 201 105 / 0.24) 12%, rgb(191 233 241 / 0.2) 18%, rgb(127 211 220 / 0) 24%);
+  background-size:
+    100% 100%,
+    220% 220%;
+  background-position:
+    center,
+    var(--mx, 50%) var(--my, 30%);
+  mix-blend-mode: color-dodge;
+  opacity: 0.5;
+  transition: opacity 0.4s;
+}
+.group:hover .quest-holo {
+  opacity: 0.95;
+}
+.quest-holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.28) 50%, transparent 60%);
+  background-size: 300% 100%;
+  animation: quest-sweep 5.5s ease-in-out infinite;
+}
+.quest-glare {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.4), transparent 45%);
+  mix-blend-mode: soft-light;
+}
+.quest-tap {
+  animation: quest-blink 2.2s ease-in-out infinite;
+}
+
+/* The left shortcut rail turns white over the dark quest water */
+body:has([data-quest-world]) nav[aria-label="Shortcuts"] > a {
+  color: #fff;
+}
+body:has([data-quest-world]) nav[aria-label="Shortcuts"] > a:hover {
+  color: var(--color-teal-300);
+}
+body:has([data-quest-world]) nav[aria-label="Shortcuts"] > span {
+  background: rgb(255 255 255 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-caustics,
+  .quest-hub-ready::before,
+  .quest-hub-ready::after,
+  .quest-rays,
+  .quest-marquee,
+  .quest-sheen,
+  .quest-chip-float,
+  .quest-foil,
+  .quest-sonar,
+  .quest-wave,
+  .quest-node-pulse,
+  .quest-emblem,
+  .quest-holo::after,
+  .quest-tap {
+    animation: none;
+  }
+}

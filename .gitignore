@@ -1,0 +1,32 @@
+# dependencies
+/node_modules
+
+# testing
+/coverage
+/test-results
+/playwright-report
+/blob-report
+
+# next.js
+/.next/
+/out/
+/build
+
+# local database, uploads and e2e data (see DATA_DIR in .env.example)
+/.data*/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# env files: keep secrets out of git, but commit the documented template
+.env*
+!.env.example
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
