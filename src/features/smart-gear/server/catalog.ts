@@ -1,24 +1,23 @@
 import "server-only";
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { toProductFacts } from "../domain/adapter";
 import type { ProductFacts } from "../domain/types";
 
 /**
  * Product source of truth: Decathlon JSON files in data/catalog (any file
- * dropped there becomes a product). Read once per server process.
+ * dropped there becomes a product). Bundled at build time rather than read from
+ * disk, so it does not depend on `process.cwd()` on serverless hosts.
  */
-const CATALOG_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "catalog");
+const CATALOG = import.meta.glob<unknown>("/data/catalog/*.json", { import: "default", eager: true });
 let cache: ProductFacts[] | undefined;
 
 export function listProducts(): ProductFacts[] {
   if (!cache) {
-    cache = readdirSync(CATALOG_DIR)
-      .filter((f) => f.endsWith(".json"))
+    cache = Object.keys(CATALOG)
       .sort()
-      .flatMap((file) => {
+      .flatMap((key) => {
+        const file = key.slice(key.lastIndexOf("/") + 1);
         try {
-          return [toProductFacts(file.replace(/\.json$/, ""), JSON.parse(readFileSync(path.join(CATALOG_DIR, file), "utf8")))];
+          return [toProductFacts(file.replace(/\.json$/, ""), CATALOG[key])];
         } catch (error) {
           console.error(`[catalog] skipped ${file}:`, error instanceof Error ? error.message : error);
           return [];

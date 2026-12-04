@@ -6,11 +6,6 @@ const nextConfig: NextConfig = {
   // PGlite ships a WASM Postgres + data files; load it with Node's require
   // instead of bundling it into the server chunks.
   serverExternalPackages: ["@electric-sql/pglite"],
-  // Read at runtime through process.cwd(), which file tracing cannot follow:
-  // without this, serverless deployments (Vercel) ship no migrations and no catalogue.
-  outputFileTracingIncludes: {
-    "/*": ["./drizzle/**/*", "./data/catalog/**/*"],
-  },
   poweredByHeader: false,
   async headers() {
     const security = [
@@ -34,6 +29,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // Migrations are bundled as text (src/lib/db/migrations.ts), not read from disk.
+      "*.sql": { condition: { query: "?raw" }, type: "text" },
     },
   },
 };

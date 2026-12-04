@@ -1,13 +1,11 @@
 import "server-only";
-import { readFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { io } from "next/cache";
+import { applyMigrations, MIGRATION_COUNT } from "./migrations";
 import * as schema from "./schema";
 import type { Db } from "./types";
-
-export const MIGRATIONS_FOLDER = path.join(/* turbopackIgnore: true */ process.cwd(), "drizzle");
 
 let resolvedDataDir: string | undefined;
 
@@ -32,50 +30,39 @@ export function dataDir(): string {
   return resolvedDataDir;
 }
 
-type Handle = { db: Db; migrate: () => Promise<void> };
-
-async function openPglite(): Promise<Handle> {
+async function openPglite(): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
-  const { migrate } = await import("drizzle-orm/pglite/migrator");
   const dir = path.join(dataDir(), "pglite");
   mkdirSync(dir, { recursive: true });
-  const db = drizzle({ client: new PGlite(dir), schema });
-  return { db: db as unknown as Db, migrate: () => migrate(db, { migrationsFolder: MIGRATIONS_FOLDER }) };
+  return drizzle({ client: new PGlite(dir), schema }) as unknown as Db;
 }
 
-async function openPostgres(url: string): Promise<Handle> {
+async function openPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
   const { drizzle } = await import("drizzle-orm/postgres-js");
-  const { migrate } = await import("drizzle-orm/postgres-js/migrator");
   // prepare: false keeps it working behind transaction poolers (Supabase :6543,
   // the recommended URL for serverless), which do not support prepared statements.
-  const db = drizzle({ client: postgres(url, { max: 10, prepare: false }), schema });
-  return { db: db as unknown as Db, migrate: () => migrate(db, { migrationsFolder: MIGRATIONS_FOLDER }) };
-}
-
-function migrationCount(): number {
-  const journal = JSON.parse(readFileSync(path.join(MIGRATIONS_FOLDER, "meta", "_journal.json"), "utf8"));
-  return Array.isArray(journal.entries) ? journal.entries.length : 0;
+  return drizzle({ client: postgres(url, { max: 10, prepare: false }), schema }) as unknown as Db;
 }
 
 /** Apply pending migrations, then seed demo data into an empty database. */
-async function prepare(handle: Handle): Promise<void> {
-  await handle.migrate();
+async function prepare(db: Db): Promise<void> {
+  await applyMigrations(db);
   if (process.env.SEED_DEMO_DATA !== "false") {
     const { seedIfEmpty } = await import("./seed");
-    await seedIfEmpty(handle.db);
+    await seedIfEmpty(db);
   }
 }
 
-async function boot(): Promise<Handle> {
+async function boot(): Promise<Db> {
   const url = process.env.DATABASE_URL;
-  const handle = await (url ? openPostgres(url) : openPglite());
-  await prepare(handle);
-  return handle;
+  const db = await (url ? openPostgres(url) : openPglite());
+  await prepare(db);
+  return db;
 }
 
-type DbState = { handle?: Promise<Handle>; migrations?: number };
+type DbState = { handle?: Promise<Db>; migrations?: number };
 const globalForDb = globalThis as unknown as { __oceanPulseDbState?: DbState };
 
 /**
@@ -95,19 +82,17 @@ export async function getDb(): Promise<Db> {
   }
   const state = (globalForDb.__oceanPulseDbState ??= {});
   if (!state.handle) {
-    state.migrations = migrationCount();
+    state.migrations = MIGRATION_COUNT;
     state.handle = boot().catch((error) => {
       state.handle = undefined;
       throw error;
     });
   }
-  const handle = await state.handle;
-  if (process.env.NODE_ENV !== "production") {
-    const count = migrationCount();
-    if (count !== state.migrations) {
-      await prepare(handle);
-      state.migrations = count; // only after success, so a failed seed is retried
-    }
+  const db = await state.handle;
+  // In development, HMR re-evaluates this module when drizzle/ changes.
+  if (process.env.NODE_ENV !== "production" && MIGRATION_COUNT !== state.migrations) {
+    await prepare(db);
+    state.migrations = MIGRATION_COUNT; // only after success, so a failed seed is retried
   }
-  return handle.db;
+  return db;
 }
