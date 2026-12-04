@@ -1,6 +1,7 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { io } from "next/cache";
 import * as schema from "./schema";
@@ -9,7 +10,11 @@ import type { Db } from "./types";
 export const MIGRATIONS_FOLDER = path.join(/* turbopackIgnore: true */ process.cwd(), "drizzle");
 
 export function dataDir(): string {
-  return path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR ?? ".data");
+  if (process.env.DATA_DIR) return path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR);
+  // Vercel's filesystem is read-only except the temp directory. There, without
+  // DATABASE_URL, the embedded database is per-instance and temporary (demo only).
+  if (process.env.VERCEL) return path.join(tmpdir(), "ocean-pulse");
+  return path.resolve(/* turbopackIgnore: true */ process.cwd(), ".data");
 }
 
 type Handle = { db: Db; migrate: () => Promise<void> };
@@ -19,6 +24,9 @@ async function openPglite(): Promise<Handle> {
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const dir = path.join(dataDir(), "pglite");
+  if (process.env.VERCEL && !process.env.DATA_DIR) {
+    console.warn(`[db] DATABASE_URL is not set: temporary PGlite in ${dir}; data is lost when this instance stops.`);
+  }
   mkdirSync(dir, { recursive: true });
   const db = drizzle({ client: new PGlite(dir), schema });
   return { db: db as unknown as Db, migrate: () => migrate(db, { migrationsFolder: MIGRATIONS_FOLDER }) };
@@ -28,7 +36,9 @@ async function openPostgres(url: string): Promise<Handle> {
   const { default: postgres } = await import("postgres");
   const { drizzle } = await import("drizzle-orm/postgres-js");
   const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-  const db = drizzle({ client: postgres(url, { max: 10 }), schema });
+  // prepare: false keeps it working behind transaction poolers (Supabase :6543,
+  // the recommended URL for serverless), which do not support prepared statements.
+  const db = drizzle({ client: postgres(url, { max: 10, prepare: false }), schema });
   return { db: db as unknown as Db, migrate: () => migrate(db, { migrationsFolder: MIGRATIONS_FOLDER }) };
 }
 
