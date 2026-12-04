@@ -9,12 +9,27 @@ import type { Db } from "./types";
 
 export const MIGRATIONS_FOLDER = path.join(/* turbopackIgnore: true */ process.cwd(), "drizzle");
 
+let resolvedDataDir: string | undefined;
+
+/**
+ * DATA_DIR (default `.data`), created if missing. On a read-only filesystem
+ * (serverless hosts such as Vercel, where only the temp directory is writable)
+ * it falls back to the temp directory: per-instance data, lost when the instance
+ * stops. Fine for the demo; persistent deployments set DATABASE_URL.
+ */
 export function dataDir(): string {
-  if (process.env.DATA_DIR) return path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR);
-  // Vercel's filesystem is read-only except the temp directory. There, without
-  // DATABASE_URL, the embedded database is per-instance and temporary (demo only).
-  if (process.env.VERCEL) return path.join(tmpdir(), "ocean-pulse");
-  return path.resolve(/* turbopackIgnore: true */ process.cwd(), ".data");
+  if (resolvedDataDir) return resolvedDataDir;
+  const configured = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR ?? ".data");
+  try {
+    mkdirSync(configured, { recursive: true });
+    resolvedDataDir = configured;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? "";
+    if (!["EROFS", "EACCES", "EPERM"].includes(code)) throw error;
+    resolvedDataDir = path.join(tmpdir(), "ocean-pulse");
+    console.warn(`[db] ${configured} is not writable (${code}): using temporary ${resolvedDataDir}; data is lost when this instance stops.`);
+  }
+  return resolvedDataDir;
 }
 
 type Handle = { db: Db; migrate: () => Promise<void> };
@@ -24,9 +39,6 @@ async function openPglite(): Promise<Handle> {
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const dir = path.join(dataDir(), "pglite");
-  if (process.env.VERCEL && !process.env.DATA_DIR) {
-    console.warn(`[db] DATABASE_URL is not set: temporary PGlite in ${dir}; data is lost when this instance stops.`);
-  }
   mkdirSync(dir, { recursive: true });
   const db = drizzle({ client: new PGlite(dir), schema });
   return { db: db as unknown as Db, migrate: () => migrate(db, { migrationsFolder: MIGRATIONS_FOLDER }) };
