@@ -6,9 +6,9 @@
 
 1. Lancer le projet (section 5), ouvrir <http://localhost:3000>, cliquer sur **Sign in** puis sur le compte de démo **Youssef** (mot de passe `oceanpulse`, rempli en un clic).
 2. Aller sur **Quest**.
-3. **Mission Wheel** : cliquer sur « Spin the wheel ». La roue tourne et s'arrête sur une catégorie ; une mission est attribuée (ex. « Report an observation », « Join a campaign », « Read a Smart Gear sheet »), avec un lien « Go » pour la réaliser.
+3. **Mission Wheel** : cliquer sur « Spin the wheel » — ou **maintenir** le moyeu pour armer la roue (elle recule, l'orbe se charge) puis relâcher pour la lancer plus fort. La roue accélère, ralentit par friction et s'arrête sur la catégorie tirée par le serveur, l'aiguille rebondissant sur chaque picot ; la caméra plonge vers le segment gagnant et la mission **prend tout l'écran** (« Jackpot! New mission ») : quoi faire, où, les points gagnés et la probabilité du tirage, avec un lien « Go » pour la réaliser.
 4. Réaliser la mission dans l'application : elle se valide **automatiquement** quand l'action est vraiment faite (signalement créé, campagne rejointe, fiche produit consultée…) et rapporte ses points.
-5. **Mystery Cards** : retourner les 3 cartes du jour (clic ou Entrée). Chacune révèle un fait sourcé, un conseil de sécurité, un indice de badge ou une donnée produit Decathlon.
+5. **Mystery Cards** : retourner les 3 cartes de collection du jour (clic ou Entrée). Chacune révèle un fait sourcé, un conseil de sécurité, un indice de badge ou une donnée produit Decathlon.
 6. **Ocean Community Jackpot** : barre collective alimentée par les points **validés** de toute la communauté ; chaque palier débloque une fonctionnalité partagée.
 
 ## 2. Mécanique casino retenue et valeur apportée
@@ -40,10 +40,11 @@ L'IA sert aussi ailleurs dans le produit : Campaign Assistant, Challenge Generat
 3. **Mode aléatoire « Feeling lucky »** : boutons sur `/quest` et `/explore`, qui ouvrent au hasard une campagne, une observation, une fiche produit ou un défi.
 4. **Avatars thématisés** : avatars en forme de **jetons de casino** (bord pointillé) avec un emblème marin (tortue, poisson, coquillage, crevette, ancre, voilier, vague, soleil), choisis dans *My Profile*.
 5. **Sons** : clics de jetons, retournement de carte et carillon de gain, synthétisés en Web Audio (sans fichier audio). Désactivés par défaut, bouton « Sounds » sur `/quest`.
-6. **Couleurs de cartes ♠ ♥ ♦ ♣** au dos et sur la face des Mystery Cards.
-7. **Ampoules dorées** sur le pourtour de la roue, à la manière d'une roue de casino.
-8. **« Jackpot! New mission »** : bannière affichée après chaque tour de roue.
+6. **Couleurs de cartes ♠ ♥ ♦ ♣** dans les coins du dos et de la face des Mystery Cards (cartes holographiques numérotées « No. 01 / 03 »).
+7. **Ampoules dorées** sur le pourtour de la roue, qui s'allument en chenillard pendant le tour et clignotent ensemble au gain ; **picots** et **aiguille** qui claquent à chaque segment.
+8. **« Jackpot! New mission »** : révélation plein écran après chaque tour de roue, avec un **jeton de casino** doré qui affiche les points gagnés.
 9. **Icône dés** dans la navigation pour Ocean Quest, et libellé « Shuffling… » pendant le tirage aléatoire.
+10. **Jetons de tour** : les tours restants du jour sont affichés sous forme de jetons dorés ; un jeton se retourne et s'éteint à chaque tour joué.
 
 ## 5. Lancer le projet
 

@@ -145,9 +145,10 @@ export function QuestArena({
 
   // Scrolling away sinks the stage: the giant word drifts, the table recedes.
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end start"] });
-  const wordY = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
-  const tableScale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
-  const tableOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.2]);
+  // Same markup on server and client; with reduced motion the values just stay put.
+  const wordY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "60%"]);
+  const tableScale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1, 0.86]);
+  const tableOpacity = useTransform(scrollYProgress, [0, 0.9], reduce ? [1, 1] : [1, 0.2]);
 
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -274,6 +275,14 @@ export function QuestArena({
     if (!next) later(() => resetSpin(spin.current), 350);
   };
 
+  // Keyboard users land back on the wheel (or on the draw, once spins run out).
+  const reopenButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = () => {
+    const h = hub.current;
+    if (h && !h.disabled) h.focus();
+    else reopenButton.current?.focus();
+  };
+
   const reopen = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -319,7 +328,7 @@ export function QuestArena({
         {/* The giant word sits behind the table, like the word behind the surfer on the landing */}
         <motion.h1
           id="quest-title"
-          style={reduce ? undefined : { y: wordY }}
+          style={{ y: wordY }}
           className="chapter-word quest-title-glow pointer-events-none relative z-0 text-center text-[clamp(4.2rem,17vw,8rem)] text-white lg:absolute lg:inset-x-0 lg:top-[4.5%] lg:text-[clamp(5rem,8.7vw,9.5rem)] lg:whitespace-nowrap"
         >
           <span className="block lg:inline">Ocean</span> <span className="block lg:inline">Quest</span>
@@ -327,7 +336,7 @@ export function QuestArena({
 
         {/* The mission table */}
         <motion.div
-          style={reduce ? undefined : { scale: tableScale, opacity: tableOpacity }}
+          style={{ scale: tableScale, opacity: tableOpacity }}
           className="relative z-10 -mt-6 h-100 sm:h-120 lg:absolute lg:inset-x-0 lg:top-[11%] lg:bottom-[9%] lg:mt-0 lg:h-auto"
         >
           <div ref={wheelBox} role="img" aria-label="Mission Wheel with five mission categories" className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_0%,#000_20%)]">
@@ -376,7 +385,7 @@ export function QuestArena({
             </svg>
             <span className="flex flex-col items-center leading-none" aria-hidden>
               <span className="chapter-word text-2xl">{spinsLeft > 0 ? "Spin" : "Done"}</span>
-              {spinsLeft > 0 && <span className="mt-1.5 font-mono text-[9px] tracking-[0.25em] text-teal-300 uppercase">Hold</span>}
+              {spinsLeft > 0 && <span className="mt-1.5 font-mono text-[9px] tracking-[0.25em] text-teal-300 uppercase motion-reduce:hidden">Hold</span>}
             </span>
           </button>
         </motion.div>
@@ -389,7 +398,7 @@ export function QuestArena({
                 <span className="label-caps mr-2 text-gold-300">Latest draw</span>
                 <span className="font-mono font-extrabold">{draw.mission.title}</span>
               </span>
-              <button type="button" onClick={(e) => reopen(e.currentTarget)} className="label-caps flex shrink-0 items-center gap-1.5 bg-gold-300 px-3 py-2 text-ink transition-colors hover:bg-white">
+              <button ref={reopenButton} type="button" onClick={(e) => reopen(e.currentTarget)} className="label-caps flex shrink-0 items-center gap-1.5 bg-gold-300 px-3 py-2 text-ink transition-colors hover:bg-white">
                 <Maximize2 className="size-3.5" aria-hidden /> Open
               </button>
             </motion.div>
@@ -399,11 +408,11 @@ export function QuestArena({
             <span className="label-caps text-white">{spinsLeft > 0 ? `${spinsLeft} spin${spinsLeft > 1 ? "s" : ""} left today` : "Come back tomorrow for a new spin"}</span>
           </p>
           <p id="spin-hint" className="max-w-md text-center text-xs text-white [text-shadow:0_1px_10px_rgba(5,48,61,0.95)]">
-            {spinsLeft > 0 && !reduce && (
-              <>
+            {spinsLeft > 0 && (
+              <span className="motion-reduce:hidden">
                 <span className="hidden sm:inline">Press and hold the hub to charge, release to spin.</span>
                 <span className="sm:hidden">Hold the hub to charge, release to spin.</span>{" "}
-              </>
+              </span>
             )}
             Free to play: nothing to bet, nothing to lose — every spin lands on a mission.
           </p>
@@ -425,7 +434,7 @@ export function QuestArena({
         </div>
       </div>
 
-      <MissionReveal draw={draw} open={open} origin={origin} spinsLeft={spinsLeft} onOpenChange={closeReveal} />
+      <MissionReveal draw={draw} open={open} origin={origin} spinsLeft={spinsLeft} onOpenChange={closeReveal} onCloseFocus={returnFocus} />
     </section>
   );
 }

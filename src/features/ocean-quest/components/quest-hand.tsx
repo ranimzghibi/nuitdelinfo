@@ -29,7 +29,7 @@ export function MissionHand({ cards }: { cards: TableCard[] }) {
 
   if (n === 0) return null;
   return (
-    <ul aria-label="Missions on the table" className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pt-6 pb-10 sm:mx-0 sm:justify-center sm:overflow-visible sm:px-0 lg:gap-0">
+    <ul aria-label="Missions on the table" className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pt-6 pb-10 sm:-mx-6 sm:px-6 lg:mx-0 lg:justify-center lg:gap-0 lg:overflow-visible lg:px-0">
       {shown.map((card, i) => {
         const offset = i - (n - 1) / 2;
         const lit = drawn === card.code && !spinning;
@@ -37,7 +37,7 @@ export function MissionHand({ cards }: { cards: TableCard[] }) {
           <motion.li
             key={card.code}
             className={cn("relative shrink-0 snap-center hover:z-20 focus-within:z-20 lg:-mx-2", lit ? "z-10" : "z-0")}
-            initial={reduce ? false : { opacity: 0, y: 80, rotate: offset * 12 }}
+            initial={reduce ? false : { opacity: 0, y: 80, rotate: offset * 6 }}
             whileInView={{ opacity: 1, y: 0, rotate: 0 }}
             viewport={{ once: true, margin: "-10% 0px" }}
             transition={{ duration: 0.9, delay: i * 0.08, ease: EASE }}

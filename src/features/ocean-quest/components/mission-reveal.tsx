@@ -86,6 +86,7 @@ export function MissionReveal({
   origin,
   spinsLeft,
   onOpenChange,
+  onCloseFocus,
 }: {
   draw: Draw | null;
   open: boolean;
@@ -93,6 +94,8 @@ export function MissionReveal({
   origin: { x: number; y: number };
   spinsLeft: number;
   onOpenChange: (open: boolean) => void;
+  /** Where focus goes when the takeover closes (the spin button was disabled while spinning). */
+  onCloseFocus?: () => void;
 }) {
   const reduce = useReducedMotion();
   const burst = useRef<BurstHandle>(null);
@@ -121,7 +124,16 @@ export function MissionReveal({
       <AnimatePresence>
         {open && mission && category && (
           <Dialog.Portal forceMount>
-            <Dialog.Content forceMount asChild aria-describedby="reveal-description">
+            <Dialog.Content
+              forceMount
+              asChild
+              aria-describedby="reveal-description"
+              onCloseAutoFocus={(e) => {
+                if (!onCloseFocus) return;
+                e.preventDefault();
+                onCloseFocus();
+              }}
+            >
               <motion.div
                 data-lenis-prevent
                 className="fixed inset-0 z-65 overflow-y-auto bg-water-900 text-white outline-none"

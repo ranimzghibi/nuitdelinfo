@@ -520,6 +520,10 @@ body:has([data-quest-world]) nav[aria-label="Shortcuts"] > span {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Still bubbles would just sit in a row along the bottom edge. */
+  .quest-bubble {
+    display: none;
+  }
   .quest-caustics,
   .quest-hub-ready::before,
   .quest-hub-ready::after,

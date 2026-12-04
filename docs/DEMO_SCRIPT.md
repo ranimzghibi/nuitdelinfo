@@ -29,7 +29,7 @@ Tous les comptes ont le mot de passe `oceanpulse`. Sur la page de connexion, un 
 
 **Scène 6 — L'impact collectif se met à jour (≈ 30 s).** *Explore* : Ocean Insights, carte des observations et des campagnes, graphique hebdomadaire (vue tableau disponible), impact **vérifié** et impact **déclaré** affichés séparément, exports CSV anonymisés pour Surfrider. *Challenges* → « Beach Guardians: Hammamet vs Sousse » : le score de Hammamet a augmenté grâce aux présences vérifiées.
 
-**Scène 7 — Ocean Quest (≈ 40 s).** *Quest* : jackpot communautaire, cotes personnalisées de la roue → **Spin the wheel** → « Jackpot! New mission » → retourner une Mystery Card (fait sourcé). Bonus : taper le code Konami pour faire apparaître « Royal Flush of the Seas ».
+**Scène 7 — Ocean Quest (≈ 40 s).** *Quest* : jackpot communautaire, cotes personnalisées de la roue → **maintenir puis relâcher le moyeu** (ou cliquer « Spin ») → la roue freine sur le segment tiré, la caméra plonge, « Jackpot! New mission » prend tout l'écran → « Back to the table » → retourner une Mystery Card (fait sourcé). Bonus : taper le code Konami pour faire apparaître « Royal Flush of the Seas ».
 
 **Scène 8 — Smart Gear (≈ 40 s).** *Smart Gear*.
 - Ouvrir les **chaussettes** : badge « Simple product », vue Beginner avec l'essentiel, les tailles et les lots.
